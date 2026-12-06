@@ -1,0 +1,28 @@
+name: oidc-dispatch-lab
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  mint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: branch content executes
+        run: |
+          echo "EVENT=$GITHUB_EVENT_NAME REF=$GITHUB_REF SHA=$GITHUB_SHA"
+          echo "OIDC_URL_SET=${ACTIONS_ID_TOKEN_REQUEST_URL:+yes} OIDC_TOKEN_SET=${ACTIONS_ID_TOKEN_REQUEST_TOKEN:+yes}"
+      - name: mint OIDC token for npm audience and print claims
+        run: |
+          set -euo pipefail
+          RESP=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=npm:registry.npmjs.org")
+          TOKEN=$(echo "$RESP" | python3 -c 'import sys,json; print(json.load(sys.stdin)["value"])')
+          echo "TOKEN_LEN=${#TOKEN}"
+          python3 - "$TOKEN" <<'PY'
+import sys,base64,json
+t=sys.argv[1].split('.')[1]
+t+='='*(-len(t)%4)
+claims=json.loads(base64.urlsafe_b64decode(t))
+print(json.dumps({k:claims.get(k) for k in ['iss','aud','sub','ref','event_name','repository','workflow_ref','workflow_sha','ref_type','job_workflow_ref']}, indent=1))
+PY
