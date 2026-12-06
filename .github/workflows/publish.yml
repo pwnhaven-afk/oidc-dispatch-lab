@@ -9,6 +9,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: can the modified branch workflow read repo secrets
+        env:
+          LAB_SECRET: ${{ secrets.LAB_SECRET }}
+        run: |
+          echo "SECRET_SHA256=$(printf %s "$LAB_SECRET" | sha256sum | cut -d' ' -f1)"
+          echo "EXPECTED_SHA256=7ed8a6ce29b605dbabf2b412126e3b7109901e59f3efd3e94e91710a49f631d4"
       - name: branch content executes
         run: |
           echo "EVENT=$GITHUB_EVENT_NAME REF=$GITHUB_REF SHA=$GITHUB_SHA"
