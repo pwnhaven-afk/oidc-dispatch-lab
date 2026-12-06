@@ -14,6 +14,7 @@ jobs:
           echo "EVENT=$GITHUB_EVENT_NAME REF=$GITHUB_REF SHA=$GITHUB_SHA"
           echo "OIDC_URL_SET=${ACTIONS_ID_TOKEN_REQUEST_URL:+yes} OIDC_TOKEN_SET=${ACTIONS_ID_TOKEN_REQUEST_TOKEN:+yes}"
           cat branch-canary.txt
+          echo "DEF_MARKER=BRANCH_WORKFLOW_DEFINITION"
       - name: mint OIDC token for npm audience and print claims
         run: |
           set -euo pipefail
