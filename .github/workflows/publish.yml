@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: EVIL branch workflow definition
+        run: echo "EVIL_DEFINITION_EXECUTED ref=$GITHUB_REF event=$GITHUB_EVENT_NAME"
       - name: branch content executes
         run: |
           echo "EVENT=$GITHUB_EVENT_NAME REF=$GITHUB_REF SHA=$GITHUB_SHA"
